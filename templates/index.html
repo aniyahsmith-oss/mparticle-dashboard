@@ -14,8 +14,9 @@
                 <span class="subtitle">Activity Progress &amp; Quantification Dashboard</span>
             </div>
             <div class="header-meta">
-                <a href="/" class="nav-link active" style="color:white;text-decoration:none;font-size:14px;font-weight:500;padding:6px 14px;border-radius:6px;background:var(--pink);">Dashboard</a>
-                <a href="/content" class="nav-link" style="color:var(--gray-400);text-decoration:none;font-size:14px;font-weight:500;padding:6px 14px;border-radius:6px;">Content Agent</a>
+                <a href="/" class="nav-link active">Dashboard</a>
+                <a href="/content" class="nav-link">Content Agent</a>
+                <a href="/performance" class="nav-link">Performance &amp; Wins</a>
                 <span class="dri-badge">DRI: Aniyah Smith</span>
                 <span class="date" id="lastUpdated"></span>
             </div>
@@ -30,8 +31,8 @@
             <div class="mini-bar"><div class="mini-bar-fill" id="overallBar"></div></div>
         </div>
         <div class="stat-card">
-            <div class="stat-number" id="totalTactics">0</div>
-            <div class="stat-label">Total Tactics</div>
+            <div class="stat-number" id="totalActivities">0</div>
+            <div class="stat-label">Total Activities</div>
         </div>
         <div class="stat-card completed">
             <div class="stat-number" id="completedCount">0</div>
@@ -54,31 +55,31 @@
     <!-- Phase sections -->
     <main id="phasesContainer"></main>
 
-    <!-- Add Tactic Modal -->
+    <!-- Add Activity Modal -->
     <div class="modal-overlay" id="modalOverlay">
         <div class="modal">
             <div class="modal-header">
-                <h2 id="modalTitle">Add Tactic</h2>
+                <h2 id="modalTitle">Add Activity</h2>
                 <button class="modal-close" onclick="closeModal()">&times;</button>
             </div>
-            <form id="tacticForm" onsubmit="saveTactic(event)">
-                <input type="hidden" id="tacticId">
+            <form id="activityForm" onsubmit="saveActivity(event)">
+                <input type="hidden" id="activityId">
                 <input type="hidden" id="initiativeId">
 
                 <div class="form-group">
-                    <label for="tacticName">Tactic Name *</label>
-                    <input type="text" id="tacticName" required placeholder="e.g., Update LinkedIn company page messaging">
+                    <label for="activityName">Activity Name *</label>
+                    <input type="text" id="activityName" required placeholder="e.g., Update LinkedIn company page messaging">
                 </div>
 
                 <div class="form-group">
-                    <label for="tacticDesc">Description</label>
-                    <textarea id="tacticDesc" rows="2" placeholder="What does this tactic involve?"></textarea>
+                    <label for="activityDesc">Description</label>
+                    <textarea id="activityDesc" rows="2" placeholder="What does this activity involve?"></textarea>
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="tacticStatus">Status</label>
-                        <select id="tacticStatus">
+                        <label for="activityStatus">Status</label>
+                        <select id="activityStatus" onchange="onStatusChange()">
                             <option value="not_started">Not Started</option>
                             <option value="in_progress">In Progress</option>
                             <option value="completed">Completed</option>
@@ -86,16 +87,16 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="tacticEffort">Effort</label>
-                        <select id="tacticEffort">
+                        <label for="activityEffort">Effort</label>
+                        <select id="activityEffort">
                             <option value="low">Low</option>
                             <option value="medium" selected>Medium</option>
                             <option value="high">High</option>
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="tacticImpact">Impact</label>
-                        <select id="tacticImpact">
+                        <label for="activityImpact">Impact</label>
+                        <select id="activityImpact">
                             <option value="low">Low</option>
                             <option value="medium" selected>Medium</option>
                             <option value="high">High</option>
@@ -103,23 +104,48 @@
                     </div>
                 </div>
 
-                <div class="form-row">
+                <div class="form-row" style="grid-template-columns: 1fr 1fr;">
                     <div class="form-group">
-                        <label for="tacticDue">Due Date</label>
-                        <input type="date" id="tacticDue">
+                        <label for="activityDue">Due Date</label>
+                        <input type="date" id="activityDue">
+                    </div>
+                    <div class="form-group" id="completedAtGroup" style="display:none;">
+                        <label for="activityCompletedAt">Completed Date</label>
+                        <input type="date" id="activityCompletedAt">
                     </div>
                 </div>
 
                 <div class="form-group">
-                    <label for="tacticNotes">Notes</label>
-                    <textarea id="tacticNotes" rows="2" placeholder="Any additional context..."></textarea>
+                    <label for="activityNotes">Notes</label>
+                    <textarea id="activityNotes" rows="2" placeholder="Any additional context..."></textarea>
                 </div>
 
                 <div class="form-actions">
                     <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save Tactic</button>
+                    <button type="submit" class="btn btn-primary">Save Activity</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Completion Date Modal -->
+    <div class="modal-overlay" id="completionModal">
+        <div class="modal" style="width:360px;">
+            <div class="modal-header">
+                <h2>Mark as Complete</h2>
+                <button class="modal-close" onclick="closeCompletionModal()">&times;</button>
+            </div>
+            <div style="padding:24px;">
+                <input type="hidden" id="completionActivityId">
+                <div class="form-group">
+                    <label for="completionDate">Completion Date</label>
+                    <input type="date" id="completionDate">
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-secondary" onclick="closeCompletionModal()">Cancel</button>
+                    <button class="btn btn-primary" onclick="confirmCompletion()">Complete</button>
+                </div>
+            </div>
         </div>
     </div>
 

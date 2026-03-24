@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance &amp; Wins — mParticle Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/performance.css">
+</head>
+<body>
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <h1>mParticle Performance &amp; Wins</h1>
+                <span class="subtitle">Track milestones, metrics, and proof points</span>
+            </div>
+            <div class="header-meta">
+                <a href="/" class="nav-link">Dashboard</a>
+                <a href="/content" class="nav-link">Content Agent</a>
+                <a href="/performance" class="nav-link active">Performance &amp; Wins</a>
+            </div>
+        </div>
+    </header>
+
+    <section class="wins-controls">
+        <div class="controls-inner">
+            <div class="wins-stats" id="winsStats">
+                <div class="win-stat-pill"><span class="win-stat-num" id="totalWins">0</span> Total Wins</div>
+                <div class="win-stat-pill"><span class="win-stat-num" id="metricWins">0</span> With Metrics</div>
+            </div>
+            <div class="controls-right">
+                <select id="categoryFilter" onchange="renderWins()">
+                    <option value="all">All Categories</option>
+                    <option value="client_win">Client Win</option>
+                    <option value="partnership">Partnership</option>
+                    <option value="content">Content</option>
+                    <option value="internal">Internal</option>
+                    <option value="competitive">Competitive</option>
+                    <option value="general">General</option>
+                </select>
+                <button class="btn btn-primary" onclick="openWinModal()">+ Log a Win</button>
+            </div>
+        </div>
+    </section>
+
+    <main>
+        <div id="winsList" class="wins-grid">
+            <div class="empty-state">No wins logged yet. Start capturing your team's achievements.</div>
+        </div>
+    </main>
+
+    <!-- Win Modal -->
+    <div class="modal-overlay" id="winModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="winModalTitle">Log a Win</h2>
+                <button class="modal-close" onclick="closeWinModal()">&times;</button>
+            </div>
+            <form id="winForm" onsubmit="saveWin(event)">
+                <input type="hidden" id="winId">
+
+                <div class="form-group">
+                    <label for="winTitle">What's the win? *</label>
+                    <input type="text" id="winTitle" required placeholder="e.g., Spotify agreed to branded case study">
+                </div>
+
+                <div class="form-group">
+                    <label for="winDesc">Details</label>
+                    <textarea id="winDesc" rows="3" placeholder="Context, impact, what made this happen..."></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="winCategory">Category</label>
+                        <select id="winCategory">
+                            <option value="client_win">Client Win</option>
+                            <option value="partnership">Partnership</option>
+                            <option value="content">Content</option>
+                            <option value="internal">Internal</option>
+                            <option value="competitive">Competitive</option>
+                            <option value="general">General</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="winDate">Date Achieved</label>
+                        <input type="date" id="winDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="winInitiative">Initiative</label>
+                        <select id="winInitiative">
+                            <option value="">— None —</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row" style="grid-template-columns: 1fr 1fr;">
+                    <div class="form-group">
+                        <label for="winMetricValue">Metric Value</label>
+                        <input type="text" id="winMetricValue" placeholder="e.g., 4.2x, 32%, $15K">
+                    </div>
+                    <div class="form-group">
+                        <label for="winMetricLabel">Metric Label</label>
+                        <input type="text" id="winMetricLabel" placeholder="e.g., ROAS, NPS increase, Revenue">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeWinModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Win</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/static/performance.js"></script>
+</body>
+</html>

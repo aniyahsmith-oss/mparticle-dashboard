@@ -1,0 +1,169 @@
+/* Wins Controls */
+.wins-controls {
+    max-width: 1200px;
+    margin: 20px auto 0;
+    padding: 0 24px;
+}
+.wins-controls .controls-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+.wins-stats {
+    display: flex;
+    gap: 12px;
+}
+.win-stat-pill {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 13px;
+    color: var(--gray-600);
+}
+.win-stat-num {
+    font-weight: 700;
+    color: var(--dark);
+    margin-right: 4px;
+}
+.controls-right {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+.controls-right select {
+    padding: 8px 12px;
+    border: 1px solid var(--gray-300);
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+}
+
+/* Wins Grid */
+.wins-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 14px;
+}
+
+.win-card {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: 10px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color 0.15s;
+    position: relative;
+}
+.win-card:hover { border-color: var(--gray-300); }
+
+.win-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.win-category {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 3px 8px;
+    border-radius: 4px;
+}
+.win-category.client_win { background: var(--green-bg); color: var(--green); }
+.win-category.partnership { background: var(--blue-bg); color: var(--blue); }
+.win-category.content { background: #F3E8FF; color: #7C3AED; }
+.win-category.internal { background: var(--gray-100); color: var(--gray-600); }
+.win-category.competitive { background: var(--orange-bg); color: var(--orange); }
+.win-category.general { background: var(--gray-100); color: var(--gray-600); }
+
+.win-date {
+    font-size: 11px;
+    color: var(--gray-400);
+    white-space: nowrap;
+}
+
+.win-title {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.win-desc {
+    font-size: 13px;
+    color: var(--gray-600);
+    line-height: 1.6;
+}
+
+.win-metric {
+    background: var(--dark);
+    color: var(--white);
+    border-radius: 8px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+.win-metric-value {
+    font-size: 24px;
+    font-weight: 800;
+}
+.win-metric-label {
+    font-size: 12px;
+    color: var(--gray-300);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.win-initiative-tag {
+    font-size: 11px;
+    color: var(--gray-400);
+    background: var(--gray-100);
+    padding: 3px 8px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+.win-actions {
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.15s;
+    position: absolute;
+    top: 12px;
+    right: 12px;
+}
+.win-card:hover .win-actions { opacity: 1; }
+.win-actions button {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 11px;
+    cursor: pointer;
+    color: var(--gray-600);
+}
+.win-actions button:hover { background: var(--gray-100); }
+.win-actions button.delete:hover { color: var(--red); border-color: var(--red); }
+
+/* Empty state */
+.empty-state {
+    text-align: center;
+    padding: 60px 24px;
+    color: var(--gray-400);
+    font-size: 14px;
+    background: var(--white);
+    border-radius: 10px;
+    border: 1px dashed var(--gray-300);
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 768px) {
+    .wins-grid { grid-template-columns: 1fr; }
+    .wins-controls .controls-inner { flex-direction: column; align-items: stretch; }
+}

@@ -13,7 +13,7 @@ async function fetchDashboard() {
 function renderStats(stats) {
     document.getElementById("overallProgress").textContent = stats.overall_progress + "%";
     document.getElementById("overallBar").style.width = stats.overall_progress + "%";
-    document.getElementById("totalTactics").textContent = stats.total_tactics;
+    document.getElementById("totalActivities").textContent = stats.total_activities;
     document.getElementById("completedCount").textContent = stats.completed;
     document.getElementById("inProgressCount").textContent = stats.in_progress;
     document.getElementById("blockedCount").textContent = stats.blocked;
@@ -57,7 +57,7 @@ function renderInitiative(init) {
                     <span class="init-dri">${init.dri}</span>
                 </div>
                 <div class="init-right">
-                    <span class="init-progress-text">${init.completed_count}/${init.tactic_count}</span>
+                    <span class="init-progress-text">${init.completed_count}/${init.activity_count}</span>
                     <div class="init-progress-bar">
                         <div class="init-progress-fill" style="width: ${init.progress}%"></div>
                     </div>
@@ -65,29 +65,30 @@ function renderInitiative(init) {
             </div>
             <div class="init-body" id="body-${init.id}">
                 <p class="init-desc">${init.description}</p>
-                <div class="tactics-list">
-                    ${init.tactics.length === 0
-                        ? '<p class="empty-tactics">No tactics added yet</p>'
-                        : init.tactics.map(t => renderTactic(t)).join("")}
+                <div class="activities-list">
+                    ${init.activities.length === 0
+                        ? '<p class="empty-activities">No activities added yet</p>'
+                        : init.activities.map(t => renderActivity(t)).join("")}
                 </div>
-                <button class="add-tactic-btn" onclick="openAddTactic(${init.id})">
-                    + Add Tactic
+                <button class="add-activity-btn" onclick="openAddActivity(${init.id})">
+                    + Add Activity
                 </button>
             </div>
         </div>
     `;
 }
 
-function renderTactic(t) {
+function renderActivity(t) {
     const nameClass = t.status === "completed" ? "completed" : "";
     const dueDateStr = t.due_date ? `Due: ${new Date(t.due_date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : "";
+    const completedStr = t.completed_at ? `Completed: ${new Date(t.completed_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}` : "";
     return `
-        <div class="tactic-item" data-tactic-id="${t.id}">
-            <div class="tactic-status-dot ${t.status}" onclick="cycleStatus(${t.id}, '${t.status}')" title="Click to change status"></div>
-            <div class="tactic-info">
-                <div class="tactic-name ${nameClass}">${t.name}</div>
-                <div class="tactic-meta">
-                    <select class="tactic-status-select" onchange="updateStatus(${t.id}, this.value)">
+        <div class="activity-item" data-activity-id="${t.id}">
+            <div class="activity-status-dot ${t.status}" onclick="handleStatusClick(${t.id}, '${t.status}')" title="Click to change status"></div>
+            <div class="activity-info">
+                <div class="activity-name ${nameClass}">${t.name}</div>
+                <div class="activity-meta">
+                    <select class="activity-status-select" onchange="handleStatusChange(${t.id}, this.value)">
                         <option value="not_started" ${t.status === "not_started" ? "selected" : ""}>Not Started</option>
                         <option value="in_progress" ${t.status === "in_progress" ? "selected" : ""}>In Progress</option>
                         <option value="completed" ${t.status === "completed" ? "selected" : ""}>Completed</option>
@@ -96,11 +97,12 @@ function renderTactic(t) {
                     <span class="effort-badge ${t.effort}">Effort: ${t.effort}</span>
                     <span class="impact-badge ${t.impact}">Impact: ${t.impact}</span>
                     ${dueDateStr ? `<span>${dueDateStr}</span>` : ""}
+                    ${completedStr ? `<span class="completed-date">${completedStr}</span>` : ""}
                 </div>
             </div>
-            <div class="tactic-actions">
-                <button onclick="openEditTactic(${t.id})">Edit</button>
-                <button class="delete" onclick="deleteTactic(${t.id})">Delete</button>
+            <div class="activity-actions">
+                <button onclick="openEditActivity(${t.id})">Edit</button>
+                <button class="delete" onclick="deleteActivity(${t.id})">Delete</button>
             </div>
         </div>
     `;
@@ -113,57 +115,95 @@ function toggleInit(id) {
     expand.classList.toggle("open");
 }
 
-// --- Status management ---
-
 const statusOrder = ["not_started", "in_progress", "completed", "blocked"];
 
-async function cycleStatus(tacticId, currentStatus) {
+function handleStatusClick(activityId, currentStatus) {
     const idx = statusOrder.indexOf(currentStatus);
     const next = statusOrder[(idx + 1) % statusOrder.length];
-    await updateStatus(tacticId, next);
+    handleStatusChange(activityId, next);
 }
 
-async function updateStatus(tacticId, newStatus) {
-    await fetch(`/api/tactics/${tacticId}/status`, {
+function handleStatusChange(activityId, newStatus) {
+    if (newStatus === "completed") {
+        openCompletionModal(activityId);
+    } else {
+        updateStatus(activityId, newStatus);
+    }
+}
+
+async function updateStatus(activityId, newStatus, completedAt) {
+    const body = { status: newStatus };
+    if (completedAt) body.completed_at = completedAt;
+    await fetch(`/api/activities/${activityId}/status`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: newStatus })
+        body: JSON.stringify(body)
     });
     fetchDashboard();
 }
 
-// --- Modal ---
+// --- Completion Modal ---
 
-function openAddTactic(initId) {
-    document.getElementById("modalTitle").textContent = "Add Tactic";
-    document.getElementById("tacticForm").reset();
-    document.getElementById("tacticId").value = "";
+function openCompletionModal(activityId) {
+    document.getElementById("completionActivityId").value = activityId;
+    document.getElementById("completionDate").value = new Date().toISOString().split("T")[0];
+    document.getElementById("completionModal").classList.add("open");
+}
+
+function closeCompletionModal() {
+    document.getElementById("completionModal").classList.remove("open");
+}
+
+function confirmCompletion() {
+    const activityId = parseInt(document.getElementById("completionActivityId").value);
+    const completedAt = document.getElementById("completionDate").value;
+    closeCompletionModal();
+    updateStatus(activityId, "completed", completedAt);
+}
+
+// --- Add/Edit Modal ---
+
+function openAddActivity(initId) {
+    document.getElementById("modalTitle").textContent = "Add Activity";
+    document.getElementById("activityForm").reset();
+    document.getElementById("activityId").value = "";
     document.getElementById("initiativeId").value = initId;
+    document.getElementById("completedAtGroup").style.display = "none";
     document.getElementById("modalOverlay").classList.add("open");
 }
 
-function openEditTactic(tacticId) {
-    // Find the tactic in dashboard data
-    let tactic = null;
+function openEditActivity(activityId) {
+    let activity = null;
     for (const phase of dashboardData.phases) {
         for (const init of phase.initiatives) {
-            for (const t of init.tactics) {
-                if (t.id === tacticId) { tactic = t; break; }
+            for (const t of init.activities) {
+                if (t.id === activityId) { activity = t; break; }
             }
         }
     }
-    if (!tactic) return;
+    if (!activity) return;
 
-    document.getElementById("modalTitle").textContent = "Edit Tactic";
-    document.getElementById("tacticId").value = tactic.id;
-    document.getElementById("initiativeId").value = tactic.initiative_id;
-    document.getElementById("tacticName").value = tactic.name;
-    document.getElementById("tacticDesc").value = tactic.description || "";
-    document.getElementById("tacticStatus").value = tactic.status;
-    document.getElementById("tacticEffort").value = tactic.effort;
-    document.getElementById("tacticImpact").value = tactic.impact;
-    document.getElementById("tacticDue").value = tactic.due_date || "";
-    document.getElementById("tacticNotes").value = tactic.notes || "";
+    document.getElementById("modalTitle").textContent = "Edit Activity";
+    document.getElementById("activityId").value = activity.id;
+    document.getElementById("initiativeId").value = activity.initiative_id;
+    document.getElementById("activityName").value = activity.name;
+    document.getElementById("activityDesc").value = activity.description || "";
+    document.getElementById("activityStatus").value = activity.status;
+    document.getElementById("activityEffort").value = activity.effort;
+    document.getElementById("activityImpact").value = activity.impact;
+    document.getElementById("activityDue").value = activity.due_date || "";
+    document.getElementById("activityNotes").value = activity.notes || "";
+
+    const completedGroup = document.getElementById("completedAtGroup");
+    const completedInput = document.getElementById("activityCompletedAt");
+    if (activity.status === "completed") {
+        completedGroup.style.display = "block";
+        completedInput.value = activity.completed_at || "";
+    } else {
+        completedGroup.style.display = "none";
+        completedInput.value = "";
+    }
+
     document.getElementById("modalOverlay").classList.add("open");
 }
 
@@ -171,28 +211,44 @@ function closeModal() {
     document.getElementById("modalOverlay").classList.remove("open");
 }
 
-async function saveTactic(e) {
+// Show/hide completed_at field based on status selection
+function onStatusChange() {
+    const status = document.getElementById("activityStatus").value;
+    const completedGroup = document.getElementById("completedAtGroup");
+    const completedInput = document.getElementById("activityCompletedAt");
+    if (status === "completed") {
+        completedGroup.style.display = "block";
+        if (!completedInput.value) {
+            completedInput.value = new Date().toISOString().split("T")[0];
+        }
+    } else {
+        completedGroup.style.display = "none";
+    }
+}
+
+async function saveActivity(e) {
     e.preventDefault();
-    const id = document.getElementById("tacticId").value;
+    const id = document.getElementById("activityId").value;
     const data = {
         initiative_id: parseInt(document.getElementById("initiativeId").value),
-        name: document.getElementById("tacticName").value,
-        description: document.getElementById("tacticDesc").value,
-        status: document.getElementById("tacticStatus").value,
-        effort: document.getElementById("tacticEffort").value,
-        impact: document.getElementById("tacticImpact").value,
-        due_date: document.getElementById("tacticDue").value || null,
-        notes: document.getElementById("tacticNotes").value,
+        name: document.getElementById("activityName").value,
+        description: document.getElementById("activityDesc").value,
+        status: document.getElementById("activityStatus").value,
+        effort: document.getElementById("activityEffort").value,
+        impact: document.getElementById("activityImpact").value,
+        due_date: document.getElementById("activityDue").value || null,
+        completed_at: document.getElementById("activityCompletedAt").value || null,
+        notes: document.getElementById("activityNotes").value,
     };
 
     if (id) {
-        await fetch(`/api/tactics/${id}`, {
+        await fetch(`/api/activities/${id}`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(data)
         });
     } else {
-        await fetch("/api/tactics", {
+        await fetch("/api/activities", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(data)
@@ -203,21 +259,20 @@ async function saveTactic(e) {
     fetchDashboard();
 }
 
-async function deleteTactic(tacticId) {
-    if (!confirm("Delete this tactic?")) return;
-    await fetch(`/api/tactics/${tacticId}`, { method: "DELETE" });
+async function deleteActivity(activityId) {
+    if (!confirm("Delete this activity?")) return;
+    await fetch(`/api/activities/${activityId}`, { method: "DELETE" });
     fetchDashboard();
 }
 
-// Close modal on overlay click
 document.getElementById("modalOverlay").addEventListener("click", (e) => {
     if (e.target === e.currentTarget) closeModal();
 });
-
-// Close modal on Escape
+document.getElementById("completionModal").addEventListener("click", (e) => {
+    if (e.target === e.currentTarget) closeCompletionModal();
+});
 document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeModal();
+    if (e.key === "Escape") { closeModal(); closeCompletionModal(); }
 });
 
-// Init
 fetchDashboard();
