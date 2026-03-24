@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>mParticle FY27 Marketing Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <h1>mParticle FY27 Marketing</h1>
+                <span class="subtitle">Activity Progress &amp; Quantification Dashboard</span>
+            </div>
+            <div class="header-meta">
+                <a href="/" class="nav-link active" style="color:white;text-decoration:none;font-size:14px;font-weight:500;padding:6px 14px;border-radius:6px;background:var(--pink);">Dashboard</a>
+                <a href="/content" class="nav-link" style="color:var(--gray-400);text-decoration:none;font-size:14px;font-weight:500;padding:6px 14px;border-radius:6px;">Content Agent</a>
+                <span class="dri-badge">DRI: Aniyah Smith</span>
+                <span class="date" id="lastUpdated"></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Stats bar -->
+    <section class="stats-bar" id="statsBar">
+        <div class="stat-card overall">
+            <div class="stat-number" id="overallProgress">0%</div>
+            <div class="stat-label">Overall Progress</div>
+            <div class="mini-bar"><div class="mini-bar-fill" id="overallBar"></div></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="totalTactics">0</div>
+            <div class="stat-label">Total Tactics</div>
+        </div>
+        <div class="stat-card completed">
+            <div class="stat-number" id="completedCount">0</div>
+            <div class="stat-label">Completed</div>
+        </div>
+        <div class="stat-card in-progress">
+            <div class="stat-number" id="inProgressCount">0</div>
+            <div class="stat-label">In Progress</div>
+        </div>
+        <div class="stat-card blocked">
+            <div class="stat-number" id="blockedCount">0</div>
+            <div class="stat-label">Blocked</div>
+        </div>
+        <div class="stat-card not-started">
+            <div class="stat-number" id="notStartedCount">0</div>
+            <div class="stat-label">Not Started</div>
+        </div>
+    </section>
+
+    <!-- Phase sections -->
+    <main id="phasesContainer"></main>
+
+    <!-- Add Tactic Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add Tactic</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="tacticForm" onsubmit="saveTactic(event)">
+                <input type="hidden" id="tacticId">
+                <input type="hidden" id="initiativeId">
+
+                <div class="form-group">
+                    <label for="tacticName">Tactic Name *</label>
+                    <input type="text" id="tacticName" required placeholder="e.g., Update LinkedIn company page messaging">
+                </div>
+
+                <div class="form-group">
+                    <label for="tacticDesc">Description</label>
+                    <textarea id="tacticDesc" rows="2" placeholder="What does this tactic involve?"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tacticStatus">Status</label>
+                        <select id="tacticStatus">
+                            <option value="not_started">Not Started</option>
+                            <option value="in_progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                            <option value="blocked">Blocked</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="tacticEffort">Effort</label>
+                        <select id="tacticEffort">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="tacticImpact">Impact</label>
+                        <select id="tacticImpact">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="tacticDue">Due Date</label>
+                        <input type="date" id="tacticDue">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="tacticNotes">Notes</label>
+                    <textarea id="tacticNotes" rows="2" placeholder="Any additional context..."></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Tactic</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

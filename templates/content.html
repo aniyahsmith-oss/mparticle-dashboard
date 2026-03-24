@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Content Agent — mParticle Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/content.css">
+</head>
+<body>
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <h1>mParticle Content Agent</h1>
+                <span class="subtitle">AI-Powered Content Discovery &amp; Drafting</span>
+            </div>
+            <div class="header-meta">
+                <a href="/" class="nav-link">Dashboard</a>
+                <a href="/content" class="nav-link active">Content Agent</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- API Key Warning -->
+    <div class="api-warning" id="apiWarning" style="display:none;">
+        <strong>Setup required:</strong> Add <code>OPENAI_API_KEY</code> to Replit Secrets for AI-powered analysis and drafting. News scanning works without it but won't include relevance analysis. Optionally add <code>NEWSAPI_KEY</code> or <code>GNEWS_KEY</code> for better article results.
+    </div>
+
+    <!-- Controls -->
+    <section class="content-controls">
+        <div class="controls-inner">
+            <div class="scan-group">
+                <button class="btn btn-primary scan-btn" onclick="scanArticles()" id="scanBtn">
+                    <span class="scan-icon">&#9889;</span> Scan for Content Opportunities
+                </button>
+                <div class="custom-search">
+                    <input type="text" id="customQuery" placeholder="Custom topic search (e.g., 'CDP market trends')">
+                    <button class="btn btn-secondary" onclick="scanCustom()">Search</button>
+                </div>
+            </div>
+            <div class="view-toggle">
+                <button class="toggle-btn active" data-view="articles" onclick="switchView('articles')">Articles</button>
+                <button class="toggle-btn" data-view="drafts" onclick="switchView('drafts')">Drafts</button>
+                <button class="toggle-btn" data-view="playbook" onclick="switchView('playbook')">Playbook</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Articles View -->
+    <main>
+        <div id="articlesView" class="view-panel active">
+            <div class="section-header">
+                <h2>Content Opportunities</h2>
+                <div class="filter-group">
+                    <select id="articleFilter" onchange="filterArticles()">
+                        <option value="all">All</option>
+                        <option value="new">New</option>
+                        <option value="drafted">Drafted</option>
+                        <option value="dismissed">Dismissed</option>
+                    </select>
+                </div>
+            </div>
+            <div id="articlesList" class="articles-grid">
+                <div class="empty-state">Click "Scan for Content Opportunities" to discover relevant articles</div>
+            </div>
+        </div>
+
+        <!-- Drafts View -->
+        <div id="draftsView" class="view-panel">
+            <div class="section-header">
+                <h2>Content Drafts</h2>
+            </div>
+            <div id="draftsList" class="drafts-list">
+                <div class="empty-state">No drafts yet. Generate content from the Articles tab.</div>
+            </div>
+        </div>
+
+        <!-- Playbook View -->
+        <div id="playbookView" class="view-panel">
+            <div class="section-header">
+                <h2>Content Playbook</h2>
+                <span class="playbook-note">This playbook guides all AI-generated content</span>
+            </div>
+            <div id="playbookContent" class="playbook-body"></div>
+        </div>
+    </main>
+
+    <!-- Draft Modal -->
+    <div class="modal-overlay" id="draftModal">
+        <div class="modal modal-wide">
+            <div class="modal-header">
+                <h2 id="draftModalTitle">Generate Content</h2>
+                <button class="modal-close" onclick="closeDraftModal()">&times;</button>
+            </div>
+            <div class="draft-modal-body">
+                <div class="draft-config" id="draftConfig">
+                    <div class="article-preview" id="draftArticlePreview"></div>
+                    <div class="form-group">
+                        <label>Content Type</label>
+                        <select id="draftContentType">
+                            <option value="linkedin_post">LinkedIn Post</option>
+                            <option value="blog_post">Blog Post</option>
+                            <option value="thought_leadership">Thought Leadership</option>
+                            <option value="client_email">Client Email</option>
+                            <option value="internal_brief">Internal Brief</option>
+                            <option value="competitive_response">Competitive Response</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Link to Initiative (optional)</label>
+                        <select id="draftInitiative">
+                            <option value="">— None —</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Custom Angle (optional)</label>
+                        <textarea id="draftAngle" rows="2" placeholder="Any specific angle or talking points you want to emphasize..."></textarea>
+                    </div>
+                    <button class="btn btn-primary" onclick="generateDraft()" id="generateBtn">
+                        Generate Draft
+                    </button>
+                </div>
+                <div class="draft-output" id="draftOutput" style="display:none;">
+                    <div class="draft-editor">
+                        <textarea id="draftBody" rows="20"></textarea>
+                    </div>
+                    <div class="draft-actions">
+                        <button class="btn btn-secondary" onclick="regenerateDraft()">Regenerate</button>
+                        <button class="btn btn-secondary" onclick="copyDraft()">Copy to Clipboard</button>
+                        <button class="btn btn-primary" onclick="saveDraftEdit()">Save Draft</button>
+                    </div>
+                </div>
+                <div class="draft-loading" id="draftLoading" style="display:none;">
+                    <div class="spinner"></div>
+                    <p>Drafting content using playbook guidelines...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- View/Edit Draft Modal -->
+    <div class="modal-overlay" id="editDraftModal">
+        <div class="modal modal-wide">
+            <div class="modal-header">
+                <h2 id="editDraftTitle">View Draft</h2>
+                <button class="modal-close" onclick="closeEditDraftModal()">&times;</button>
+            </div>
+            <div class="draft-modal-body">
+                <div class="draft-meta-bar" id="editDraftMeta"></div>
+                <div class="draft-editor">
+                    <textarea id="editDraftBody" rows="20"></textarea>
+                </div>
+                <div class="draft-actions">
+                    <button class="btn btn-secondary" onclick="copyEditDraft()">Copy to Clipboard</button>
+                    <button class="btn btn-primary" onclick="saveEditedDraft()">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/content.js"></script>
+</body>
+</html>
